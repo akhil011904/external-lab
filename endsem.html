@@ -1,0 +1,71 @@
+import React, { useReducer } from "react";
+
+const initialStudents = [
+  { id: 1, name: "akhil", status: "" },
+  { id: 2, name: "mittu", status: "" },
+  { id: 3, name: "chaitu", status: "" },
+];
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "MARK_PRESENT":
+      return state.map((student) =>
+        student.id === action.id ? { ...student, status: "Present" } : student
+      );
+
+    case "MARK_ABSENT":
+      return state.map((student) =>
+        student.id === action.id ? { ...student, status: "Absent" } : student
+      );
+
+    case "RESET":
+      return state.map((student) => ({ ...student, status: "" }));
+
+    default:
+      return state;
+  }
+}
+
+export default function AttendanceTracker() {
+  const [students, dispatch] = useReducer(reducer, initialStudents);
+
+  return (
+    <div style={{ margin: "40px" }}>
+      <h2>Student Attendance Tracker</h2>
+
+      {/* Display Attendance Table */}
+      <table border="1" cellPadding="10">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Mark Attendance</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {students.map((stu) => (
+            <tr key={stu.id}>
+              <td>{stu.id}</td>
+              <td>{stu.name}</td>
+              <td>{stu.status || "Not Marked"}</td>
+              <td>
+                <button onClick={() => dispatch({ type: "MARK_PRESENT", id: stu.id })}>
+                  Present
+                </button>
+                &nbsp;
+                <button onClick={() => dispatch({ type: "MARK_ABSENT", id: stu.id })}>
+                  Absent
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <br />
+      <button onClick={() => dispatch({ type: "RESET" })}>Reset All</button>
+    </div>
+  );
+}
